@@ -1001,7 +1001,9 @@ class BuildDmgEncryptedLogWorkflowTest(unittest.TestCase):
                 try:
                     (work / ".github").symlink_to(ROOT / ".github")
                 except OSError as exc:
-                    self.skipTest(f"symlinks are not permitted on this host: {exc}")
+                    if getattr(exc, "winerror", None) == 1314:
+                        self.skipTest(f"symlinks are not permitted on this host: {exc}")
+                    raise
                 fake = work / "product" / "desktop" / "scripts" / "ci-import-signing-keychain.sh"
                 fake.parent.mkdir(parents=True)
                 fake.write_text(f"#!/usr/bin/env bash\nexit {import_exit}\n")
@@ -1224,7 +1226,12 @@ else:
 
     def test_a_dmg_symlink_is_not_followed(self):
         (self.root / "secret.dmg").write_bytes(b"other")
-        (self.release / "Blowhorn-3.0.2-universal.dmg").symlink_to(self.root / "secret.dmg")
+        try:
+            (self.release / "Blowhorn-3.0.2-universal.dmg").symlink_to(self.root / "secret.dmg")
+        except OSError as exc:
+            if getattr(exc, "winerror", None) == 1314:
+                self.skipTest(f"symlinks are not permitted on this host: {exc}")
+            raise
         self._age()
         ok, _ = self._run()
         self.assertFalse(ok)
