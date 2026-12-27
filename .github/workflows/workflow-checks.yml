@@ -21,6 +21,12 @@ on:
       - '.claude/**'
       - '.cursor/**'
       - 'skills-lock.json'
+      - 'tools/sass/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
+      - 'go.mod'
+      - 'go.sum'
   push:
     branches:
       - master
@@ -34,6 +40,12 @@ on:
       - '.claude/**'
       - '.cursor/**'
       - 'skills-lock.json'
+      - 'tools/sass/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.nvmrc'
+      - 'go.mod'
+      - 'go.sum'
   workflow_dispatch:
 
 permissions:

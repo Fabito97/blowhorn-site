@@ -64,6 +64,15 @@ class CommandUtilsTest(unittest.TestCase):
         command_utils.rmtree(root)
         self.assertFalse(root.exists())
 
+    def test_rmtree_reraises_non_permission_errors(self):
+        import tempfile
+
+        missing = Path(tempfile.gettempdir()) / "nonexistent-blowhorn-rmtree-target"
+        with mock.patch("command_utils.os.chmod") as chmod_mock:
+            with self.assertRaises(FileNotFoundError):
+                command_utils.rmtree(missing)
+            chmod_mock.assert_not_called()
+
     def test_script_command_selects_interpreter_on_windows(self):
         import tempfile
 

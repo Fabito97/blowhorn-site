@@ -113,11 +113,24 @@ def write_python_stub(directory: Path, name: str, body: str) -> Path:
 
 def rmtree(path: str | Path) -> None:
     """Remove a directory tree, clearing Windows read-only attributes (e.g. .git/objects)."""
-    def _handle_readonly(func, p, _exc):
+    if not _is_windows():
+        shutil.rmtree(path)
+        return
+
+    def _handle_onexc(func, p, exc):
+        if not isinstance(exc, PermissionError):
+            raise exc
+        os.chmod(p, stat.S_IWRITE | stat.S_IREAD)
+        func(p)
+
+    def _handle_onerror(func, p, exc_info):
+        exc = exc_info[1]
+        if not isinstance(exc, PermissionError):
+            raise exc
         os.chmod(p, stat.S_IWRITE | stat.S_IREAD)
         func(p)
 
     if sys.version_info >= (3, 12):
-        shutil.rmtree(path, onexc=_handle_readonly)
+        shutil.rmtree(path, onexc=_handle_onexc)
     else:
-        shutil.rmtree(path, onerror=_handle_readonly)
+        shutil.rmtree(path, onerror=_handle_onerror)
