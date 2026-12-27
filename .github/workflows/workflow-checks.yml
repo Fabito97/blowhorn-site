@@ -3,9 +3,10 @@ name: Workflow checks
 # Lints every workflow with actionlint and runs the tests of the check scripts
 # that read a workflow file (WORKFLOW_TESTS in the Makefile), when a change
 # touches a workflow, those scripts, or a file the tests read. It also runs
-# the Cloud auth smoke driver's Rust checks (make test-cloud-auth-smoke), and
-# fails if a fleet skill copy is committed (make check-skills). The
-# site build and the site's own script tests stay in site.yml and run only on
+# the Cloud auth smoke driver's Rust checks (make test-cloud-auth-smoke), fails
+# if a fleet skill copy is committed (make check-skills), and runs the Python
+# check-script test suite on windows-latest (test-scripts-windows). The site
+# build and the site's own script tests stay in site.yml and run only on
 # website changes.
 
 on:
@@ -117,11 +118,15 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
 
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
       - name: Install site dependencies
         run: npm ci --no-audit --no-fund
 
       - name: Install PyYAML
-        run: python -m pip install --disable-pip-version-check pyyaml
+        run: python -m pip install --disable-pip-version-check pyyaml==6.0.2
 
       - name: Run Python check-script tests on Windows
         run: PYTHONPATH=.github/scripts python -m unittest discover -s .github/scripts -p "test_*.py"

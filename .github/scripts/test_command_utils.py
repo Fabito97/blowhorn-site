@@ -44,14 +44,25 @@ class CommandUtilsTest(unittest.TestCase):
             with mock.patch("pinned_hugo.os.name", "nt"):
                 pinned_hugo.run_hugo(["version"])
                 nt_parts = captured["path"].split(os.pathsep)
-                self.assertEqual(nt_parts[0], str(pinned_hugo.BIN))
-                self.assertNotIn(str(pinned_hugo.SASS), nt_parts)
+                self.assertEqual(nt_parts[0], str(pinned_hugo.SASS))
+                self.assertEqual(nt_parts[1], str(pinned_hugo.BIN))
 
             with mock.patch("pinned_hugo.os.name", "posix"):
                 pinned_hugo.run_hugo(["version"])
                 posix_parts = captured["path"].split(os.pathsep)
                 self.assertEqual(posix_parts[0], str(pinned_hugo.SASS))
                 self.assertEqual(posix_parts[1], str(pinned_hugo.BIN))
+
+    def test_rmtree_removes_readonly_files(self):
+        import stat
+        import tempfile
+
+        root = Path(tempfile.mkdtemp())
+        ro = root / "readonly.txt"
+        ro.write_text("locked", encoding="utf-8")
+        ro.chmod(stat.S_IREAD)
+        command_utils.rmtree(root)
+        self.assertFalse(root.exists())
 
     def test_script_command_selects_interpreter_on_windows(self):
         import tempfile

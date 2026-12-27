@@ -15,6 +15,8 @@ from pathlib import Path
 
 import yaml
 
+from command_utils import resolve_bash
+
 sys.path.insert(0, str(Path(__file__).resolve().parent / "publish-dmg"))
 import windows  # noqa: E402
 
@@ -259,7 +261,7 @@ class BuildWindowsWorkflowTest(unittest.TestCase):
         record.write_text(json.dumps({"installer": recorded_installer, "signer_thumbprint": windows.preview_thumbprint()}) + "\n")
         env = {"PATH": os.environ["PATH"], "RUNNER_TEMP": str(root / "temp"), "EXPECT_VERSION": "3.0.31", "EXPECT_REF": "a" * 40, "PACKAGE_TARGET": "nsis"}
         # stdin /dev/null: with a socket as stdin bash reads the system bashrc into the step's output (test_build_dmg.py).
-        return subprocess.run(["bash", "-c", step["run"]], cwd=root, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
+        return subprocess.run([resolve_bash(), "-c", step["run"]], cwd=root, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=60)
 
     def test_the_staged_artifact_passes_the_publish_check_it_feeds(self):
         # The step only runs on a master release build, so its script runs here and its artifact goes through
