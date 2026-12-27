@@ -33,7 +33,18 @@ esac
 """
 
 
-@unittest.skipUnless(shutil.which("bash") and shutil.which("shasum"), "needs bash and shasum")
+def _has_bash_and_shasum() -> bool:
+    bash = resolve_bash()
+    if not shutil.which(bash) and not pathlib.Path(bash).is_file():
+        return False
+    return subprocess.run(
+        [bash, "-c", "command -v shasum >/dev/null 2>&1"],
+        capture_output=True,
+        check=False,
+    ).returncode == 0
+
+
+@unittest.skipUnless(_has_bash_and_shasum(), "needs bash and shasum")
 class MountEngineTest(unittest.TestCase):
     def _mount(self, layout):
         work = pathlib.Path(tempfile.mkdtemp())
