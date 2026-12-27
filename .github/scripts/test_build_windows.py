@@ -25,7 +25,7 @@ HOSTED = re.compile(r"(ubuntu|windows|macos)-[0-9a-z.]+")
 
 
 def load(path):
-    return yaml.safe_load(path.read_text())
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
 class BuildWindowsWorkflowTest(unittest.TestCase):
@@ -178,7 +178,7 @@ class BuildWindowsWorkflowTest(unittest.TestCase):
                         self.assertRegex(str(job.get("runs-on")), HOSTED)
                         self.assertNotIn("self-hosted", str(job.get("runs-on")))
             if path.name != "build-windows.yml":
-                self.assertNotIn("win11", path.read_text(), path.name)
+                self.assertNotIn("win11", path.read_text(encoding="utf-8"), path.name)
 
     def test_one_artifact_kept_one_day(self):
         # The signing job's one artifact; the win11 job's handoff is pinned above.

@@ -476,7 +476,7 @@ class PublicLogAuditTest(unittest.TestCase):
         files = sorted((ROOT / ".github" / "workflows").glob("*.yml")) + sorted((ROOT / ".github" / "actions").glob("*/action.yml"))
         self.assertIn(ROOT / ".github" / "actions" / "build-dmg-mac" / "action.yml", files)
         for path in files:
-            parsed = yaml.safe_load(path.read_text())
+            parsed = yaml.safe_load(path.read_text(encoding="utf-8"))
             if "runs" in parsed:
                 steps = parsed["runs"]["steps"]
             else:
