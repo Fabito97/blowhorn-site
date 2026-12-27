@@ -97,3 +97,31 @@ jobs:
 
       - name: Test the Cloud auth smoke driver
         run: make test-cloud-auth-smoke
+
+  test-scripts-windows:
+    name: Test Python check scripts on Windows
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install site dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install PyYAML
+        run: python -m pip install --disable-pip-version-check pyyaml
+
+      - name: Run Python check-script tests on Windows
+        run: PYTHONPATH=.github/scripts python -m unittest discover -s .github/scripts -p "test_*.py"
